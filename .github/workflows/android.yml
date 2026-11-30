@@ -12,12 +12,12 @@ permissions:
 
 jobs:
   build:
-    name: Build Android APK
+    name: Build JavarockMC APK
     runs-on: ubuntu-latest
     timeout-minutes: 120
 
     steps:
-      - name: Checkout JavarockMC
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Install Java 8
@@ -34,19 +34,18 @@ jobs:
 
       - name: Download Amethyst
         run: |
-          git clone --recursive \
-            https://github.com/AngelAuraMC/Amethyst-Android.git amethyst
+          git clone --recursive https://github.com/AngelAuraMC/Amethyst-Android.git amethyst
 
-      - name: Prepare Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Configure Java toolchains
+        working-directory: amethyst
+        run: |
+          echo "org.gradle.java.installations.paths=$JAVA_HOME_8_X64,$JAVA_HOME_21_X64" >> gradle.properties
 
       - name: Build APK
         working-directory: amethyst
         run: |
           chmod +x gradlew
-          ./gradlew :app_pojavlauncher:assembleDebug \
-            --no-daemon \
-            --stacktrace
+          ./gradlew :app_pojavlauncher:assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -55,3 +54,4 @@ jobs:
           path: amethyst/app_pojavlauncher/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7
+
